@@ -103,11 +103,16 @@
         </div>
     </section>
 
-    <!-- ===== Лабораторная №12: раздел «Мои проекты» ===== -->
+<!-- ===== Лабораторная №12: раздел «Мои проекты» ===== -->
     <section class="projects" id="projects">
       <div class="container">
         <h2>Мои проекты</h2>
-
+<div class="field">
+  <label for="project-search">Поиск проектов</label>
+  <input type="search" id="project-search"
+         placeholder="Название, описание или технология">
+  <button type="button" id="clear-search">Очистить</button>
+</div>
         <div class="projects-controls">
           <div class="categories" role="group" aria-label="Категории проектов">
             <button type="button" class="category active" data-category="all">Все</button>
@@ -247,31 +252,32 @@
         <div class="container contact-grid">
             <div><p class="section-label">08 / Контакты</p>
                 <h2>Есть идея?<br><em>Давайте обсудим.</em></h2>
-                <p>Контактная форма пока демонстрационная. На лекции №10 добавим проверку имени, email, телефона и
-                    сообщения, в том числе через RegExp.</p><a href="mailto:hello@example.com" class="contact-email">hello@example.com
+                <p>Заполните форму — это учебная отправка без сервера.</p><a href="mailto:hello@example.com" class="contact-email">hello@example.com
                     ↗</a></div>
-            <form class="contact-form" id="contact-form"><label for="contact-name">Ваше имя</label><input
-                    id="contact-name" name="name" type="text" placeholder="Как вас зовут?"><small class="field-error"
-                                                                                                  id="name-error"
-                                                                                                  aria-live="polite"></small><label
-                    for="contact-email">Email</label><input id="contact-email" name="email" type="email"
-                                                            placeholder="example@mail.com"><small class="field-error"
-                                                                                                  id="email-error"
-                                                                                                  aria-live="polite"></small><label
-                    for="contact-phone">Телефон (+996)</label><input id="contact-phone" name="phone" type="tel"
-                                                                     placeholder="+996700123456"
-                                                                     autocomplete="tel"><small class="field-error"
-                                                                                               id="phone-error"
-                                                                                               aria-live="polite"></small><label
-                    for="contact-message">Сообщение</label><textarea id="contact-message" name="message" rows="4"
-                                                                     placeholder="Расскажите о проекте"></textarea><small
-                    class="field-error" id="message-error" aria-live="polite"></small>
-                <button class="button button-primary" type="submit" disabled title="Активируем на лекции №10">Отправить
-                    сообщение ↗
-                </button>
-                <p class="form-note">Пока кнопка отключена. Проверку и обработчик submit студенты добавят на лекции
-                    №10.</p>
-                <p id="form-feedback" aria-live="polite"></p></form>
+            <form class="contact-form" id="contact-form" novalidate>
+<label for="contact-name">Ваше имя</label>
+<input id="contact-name" name="name" type="text" placeholder="Как вас зовут?" required>
+<small class="field-error" id="name-error" aria-live="polite"></small>
+<label for="contact-email">Email</label>
+<input id="contact-email" name="email" type="email" placeholder="example@mail.com" required>
+<small class="field-error" id="email-error" aria-live="polite"></small>
+<label for="contact-phone">Телефон (+996)</label>
+<input id="contact-phone" name="phone" type="tel" placeholder="+996 (700) 123-456" required>
+<small class="field-error" id="phone-error" aria-live="polite"></small>
+<label for="contact-service">Услуга</label>
+<select id="contact-service" name="service" required>
+<option value="">Выберите услугу</option>
+</select>
+<small class="field-error" id="service-error" aria-live="polite"></small>
+<label for="contact-message">Сообщение</label>
+<textarea id="contact-message" name="message" rows="4" maxlength="500" placeholder="Расскажите о проекте" required></textarea>
+<small><span id="message-count">0</span> / 500</small>
+<small class="field-error" id="message-error" aria-live="polite"></small>
+<label class="agreement" for="contact-agreement"><input type="checkbox" id="contact-agreement" name="agreement" required> Я согласна на обработку данных</label>
+<small class="field-error" id="agreement-error" aria-live="polite"></small>
+<button class="button button-primary" type="submit">Отправить сообщение ↗</button>
+<p id="form-feedback" aria-live="polite"></p>
+</form>
         </div>
     </section>
 </main>
