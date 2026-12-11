@@ -252,6 +252,25 @@ for (let i = 0; i < developer.services.length; i++) {
     card.appendChild(title);
     card.appendChild(description);
     card.appendChild(arrow);
+    // Лаба №13, задание 14: кнопка «Заказать» и такой же пункт в списке услуг
+    const order = document.createElement("button");
+    order.type = "button";
+    order.classList.add("button", "button-primary", "order-button");
+    order.dataset.service = "service-" + (i + 1);
+    order.textContent = "Заказать";
+    card.appendChild(order);
+
+    const option = document.createElement("option");
+    option.value = order.dataset.service;
+    option.textContent = service.title;
+    document.querySelector("#contact-service").appendChild(option);
+
+    order.addEventListener("click", () => {
+        document.querySelector("#contact-service").value = order.dataset.service;
+        document.querySelector("#contact").scrollIntoView({ behavior: "smooth" });
+        document.querySelector("#contact-name").focus({ preventScroll: true });
+    });
+
     servicesList.appendChild(card);
 }
 console.log("Задание 13: карточек на странице —", servicesList.children.length);
@@ -417,6 +436,7 @@ const projects = [
 let category = "all";
 let technology = "all";
 let sortBy = "default";
+let query = "";
 let limit = 4;
 const LIMIT_STEP = 4;
 
@@ -428,6 +448,8 @@ const showMoreBtn = document.getElementById("show-more");
 const categoryButtons = document.querySelectorAll(".category");
 const techSelect = document.getElementById("tech");
 const sortSelect = document.getElementById("sort");
+const searchInput = document.getElementById("project-search");
+const clearSearchBtn = document.getElementById("clear-search");
 
 /* ---------- Задания 04–06. Консольные упражнения ---------- */
 // 04: map() возвращает НОВЫЙ массив строк, исходные объекты не меняются
@@ -570,13 +592,14 @@ function updateEmptyState(list) {
 
 /* ---------- Задание 15. Единое обновление ---------- */
 function updateProjects() {
-  let result = projects;                              // 1. исходные данные
-  result = filterProjects(result, category);          // 2. категория
-  result = filterByTechnology(result, technology);    // 3. технология
-  result = sortProjects(result, sortBy);              // 4. сортировка
-  renderProjects(result, limit);                      // 5. карточки
-  updateCounter(result.length);                       // 6. счётчик
-  updateEmptyState(result);                           // 7. пустое состояние
+  let result = projects;
+  result = searchProjects(result, query);
+  result = filterProjects(result, category);
+  result = filterByTechnology(result, technology);
+  result = sortProjects(result, sortBy);
+  renderProjects(result, limit);
+  updateCounter(result.length);
+  updateEmptyState(result);
 }
 
 /* ---------- Задание 13. Показать ещё ---------- */
@@ -595,6 +618,18 @@ categoryButtons.forEach(button => {
     updateProjects();
   });
 });
+searchInput.addEventListener("input", () => {
+  query = searchInput.value;
+  limit = 4;
+  updateProjects();
+});
+
+clearSearchBtn.addEventListener("click", () => {
+  searchInput.value = "";
+  query = "";
+  limit = 4;
+  updateProjects();
+});
 
 techSelect.addEventListener("change", () => {
   technology = techSelect.value;
@@ -610,8 +645,114 @@ sortSelect.addEventListener("change", () => {
 
 showMoreBtn.addEventListener("click", showMore);
 
-/* ---------- Начальный вызов (после подключения событий) ---------- */
+
+function searchProjects(list, searchQuery = "") {
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+
+  if (normalizedQuery === "") {
+    return list;
+  }
+
+  return list.filter(project =>
+    project.title.toLowerCase().includes(normalizedQuery) ||
+    project.description.toLowerCase().includes(normalizedQuery) ||
+    project.technologies.some(tech =>
+      tech.toLowerCase().includes(normalizedQuery)
+    )
+  );
+}
 updateProjects();
 
 
+})();
+
+/* ===== Лабораторная №13: форма, валидация, маска телефона ===== */
+(function () {
+    const form = document.querySelector("#contact-form");
+    const nameInput = document.querySelector("#contact-name");
+    const emailInput = document.querySelector("#contact-email");
+    const phoneInput = document.querySelector("#contact-phone");
+    const serviceSelect = document.querySelector("#contact-service");
+    const messageInput = document.querySelector("#contact-message");
+    const agreement = document.querySelector("#contact-agreement");
+    const messageCount = document.querySelector("#message-count");
+    const feedback = document.querySelector("#form-feedback");
+
+    const nameRe = /^\p{L}+(?:[ -]\p{L}+)*$/u;
+    const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const phoneRe = /^\+996\d{9}$/;
+
+    // Показывает или убирает ошибку, возвращает true, если ошибки нет
+    function showResult(input, key, message) {
+        document.querySelector("#" + key + "-error").textContent = message;
+        input.classList.toggle("invalid", message !== "");
+        input.classList.toggle("valid", message === "");
+        input.setAttribute("aria-invalid", String(message !== ""));
+        return message === "";
+    }
+
+    function validateName() {
+        const value = nameInput.value.trim();
+        const ok = value.length >= 2 && value.length <= 50 && nameRe.test(value);
+        return showResult(nameInput, "name", ok ? "" : "Имя: 2–50 букв, можно пробел и дефис");
+    }
+    function validateEmail() {
+        const ok = emailRe.test(emailInput.value.trim());
+        return showResult(emailInput, "email", ok ? "" : "Введите корректный email");
+    }
+    function validatePhone() {
+        const phone = phoneInput.value.trim().replace(/[\s()-]/g, "");
+        return showResult(phoneInput, "phone", phoneRe.test(phone) ? "" : "Нужен номер +996 и 9 цифр");
+    }
+    function validateService() {
+        return showResult(serviceSelect, "service", serviceSelect.value ? "" : "Выберите услугу");
+    }
+    function validateMessage() {
+        const length = messageInput.value.trim().length;
+        const ok = length >= 10 && length <= 500;
+        return showResult(messageInput, "message", ok ? "" : "Сообщение: от 10 до 500 символов");
+    }
+    function validateAgreement() {
+        return showResult(agreement, "agreement", agreement.checked ? "" : "Нужно согласие");
+    }
+
+    // Маска: +996 (700) 123-456
+    phoneInput.addEventListener("input", () => {
+        const raw = phoneInput.value;
+        if ("+996".startsWith(raw)) return; // пользователь сам печатает код или очистил поле
+        let digits = raw.replace(/\D/g, "");
+        if (raw.startsWith("+996") || (digits.length > 9 && digits.startsWith("996"))) {
+            digits = digits.slice(3);
+        }
+        digits = digits.slice(0, 9);
+        let result = digits ? `+996 (${digits.slice(0, 3)}` : "";
+        if (digits.length > 3) result += `) ${digits.slice(3, 6)}`;
+        if (digits.length > 6) result += `-${digits.slice(6, 9)}`;
+        phoneInput.value = result;
+    });
+
+    messageInput.addEventListener("input", () => {
+        messageCount.textContent = messageInput.value.length;
+    });
+
+    form.addEventListener("submit", event => {
+        event.preventDefault();
+        feedback.textContent = "";
+
+        // вызываем все проверки отдельно, чтобы показать все ошибки сразу
+        const a = validateName(), b = validateEmail(), c = validatePhone();
+        const d = validateService(), e = validateMessage(), f = validateAgreement();
+        if (!(a && b && c && d && e && f)) return;
+
+        const data = Object.fromEntries(new FormData(form));
+        console.log("Данные формы:", data);
+
+        form.reset();
+        messageCount.textContent = "0";
+        form.querySelectorAll("input, select, textarea").forEach(field => {
+            field.classList.remove("valid", "invalid");
+            field.removeAttribute("aria-invalid");
+        });
+        feedback.textContent = "Спасибо! Сообщение принято (учебная отправка).";
+    });
 })();
