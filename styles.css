@@ -1438,3 +1438,13 @@ body.dark .developer-card { border-color: var(--border); }
   .projects-controls { flex-direction: column; }
   .selects, .field, .field select { width: 100%; }
 }
+/* ===== Лабораторная №13 ===== */
+.contact-form select { width: 100%; padding: 12px; border-radius: 10px; font: inherit; }
+.contact-form .agreement { display: flex; align-items: center; gap: 8px; }
+.contact-form .agreement input { width: auto; margin: 0; }
+.contact-form .invalid { border: 2px solid #e5484d; }
+.contact-form .valid { border: 2px solid #30a46c; }
+#form-feedback { font-weight: 700; }
+#project-search { width: 100%; padding: 10px; border-radius: 10px; font: inherit; }
+#clear-search { align-self: flex-start; cursor: pointer; margin-bottom: 12px; }
+.order-button { margin-top: 12px; }
