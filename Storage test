@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="UTF-8"><title>Тест Web Storage (лаба №14, задание 02)</title></head>
+<body style="font-family:sans-serif;max-width:640px;margin:2rem auto">
+<h1>Тест Web Storage</h1>
+<p>Откройте DevTools → Application → Local Storage и сравните ключи до и после. Тестовые ключи начинаются с <code>demo</code>.
+<b>clear()</b> удаляет все ключи origin, поэтому запускайте его только на отдельном origin, а не рядом с рабочим сайтом.</p>
+<button id="run">Проверить методы</button> <button id="clear">clear() — очистить всё</button>
+<pre id="out"></pre>
+<script>
+const out = document.getElementById("out");
+const log = (...a) => { out.textContent += a.join(" ") + "\n"; console.log(...a); };
+document.getElementById("run").onclick = () => {
+  out.textContent = "";
+  localStorage.setItem("demo", "42");
+  localStorage.setItem("demo2", "abc");
+  log("getItem('demo') =", localStorage.getItem("demo"));
+  log("отсутствующий ключ =", localStorage.getItem("nope")); // null
+  log("key(0) =", localStorage.key(0), "| length =", localStorage.length);
+  localStorage.removeItem("demo");
+  log("после removeItem:", localStorage.getItem("demo"));
+};
+document.getElementById("clear").onclick = () => {
+  if (confirm("clear() удалит ВСЕ данные этого origin. Продолжить?")) {
+    localStorage.clear();
+    log("после clear(), length =", localStorage.length);
+  }
+};
+</script></body></html>
